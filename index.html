@@ -1,0 +1,921 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#176B55">
+  <title>JEJAK HAFALANKU!</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #176B55;
+      --green-dark: #10513F;
+      --green-light: #E9F4EE;
+      --cream: #FFFDF5;
+      --yellow: #F5C85B;
+      --text: #263C34;
+      --muted: #77867F;
+      --white: #FFFFFF;
+      --border: #E5ECE6;
+      --danger: #C84B4B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, #E8F3E9 0, transparent 30%),
+        radial-gradient(circle at 90% 90%, #FFF1D2 0, transparent 30%),
+        var(--cream);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: white;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 18px 55px rgba(30, 75, 55, .10);
+    }
+
+    .intro {
+      background: var(--green);
+      color: white;
+      padding: 48px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 620px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .intro::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      right: -110px;
+      bottom: -70px;
+    }
+
+    .intro::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      right: -60px;
+      bottom: -20px;
+    }
+
+    .brand-mark {
+      font-size: 43px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: .3px;
+    }
+
+    .brand span {
+      color: var(--yellow);
+    }
+
+    .intro h2 {
+      font-size: 30px;
+      line-height: 1.3;
+      margin: 55px 0 14px;
+      max-width: 350px;
+    }
+
+    .intro p {
+      color: rgba(255,255,255,.82);
+      line-height: 1.8;
+      max-width: 350px;
+      font-size: 14px;
+    }
+
+    .quote {
+      margin-top: 35px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--yellow);
+      background: rgba(255,255,255,.08);
+      border-radius: 0 12px 12px 0;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .intro-footer {
+      font-size: 12px;
+      color: rgba(255,255,255,.65);
+      margin-top: 45px;
+    }
+
+    .main {
+      padding: 42px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .mobile-brand {
+      display: none;
+    }
+
+    .main h1 {
+      font-size: 26px;
+      margin: 0 0 7px;
+      color: var(--green-dark);
+      font-weight: 900;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 26px;
+    }
+
+    .tabs {
+      display: flex;
+      padding: 5px;
+      background: #F1F5F1;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .tab.active {
+      background: white;
+      color: var(--green);
+      box-shadow: 0 2px 7px rgba(0,0,0,.06);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 7px;
+      color: #43584D;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #FCFDFC;
+      padding: 13px 14px;
+      border-radius: 10px;
+      outline: none;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    .field input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(23,107,85,.09);
+    }
+
+    .field input::placeholder {
+      color: #B0BBB4;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: 0;
+      background: var(--green);
+      color: white;
+      border-radius: 11px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 7px;
+      transition: .2s;
+    }
+
+    .primary-btn:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .forgot {
+      display: block;
+      text-align: right;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      margin: -3px 0 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      margin: 0 0 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .message.success {
+      display: block;
+      color: #176B45;
+      background: #E9F7EF;
+    }
+
+    .message.error {
+      display: block;
+      color: #A63E3E;
+      background: #FCECEC;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .dashboard {
+      max-width: 620px;
+      width: 100%;
+      background: white;
+      padding: 35px;
+      border-radius: 24px;
+      box-shadow: 0 18px 55px rgba(30, 75, 55, .10);
+    }
+
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+
+    .dashboard-brand {
+      font-size: 20px;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .logout-btn {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--danger);
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .welcome-card {
+      background: var(--green-light);
+      border-radius: 17px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .welcome-card h2 {
+      color: var(--green-dark);
+      margin: 0 0 7px;
+      font-size: 22px;
+    }
+
+    .welcome-card p {
+      color: #5D7569;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .info-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .info-card small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .info-card strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .coming-soon {
+      background: #FFFAE9;
+      border: 1px solid #F5E8B9;
+      color: #8C6C21;
+      border-radius: 13px;
+      padding: 16px;
+      font-size: 12px;
+      line-height: 1.7;
+      margin-top: 18px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #9BA8A0;
+      font-size: 11px;
+      margin-top: 25px;
+    }
+
+    @media(max-width: 760px) {
+      .container {
+        max-width: 440px;
+        grid-template-columns: 1fr;
+      }
+
+      .intro {
+        display: none;
+      }
+
+      .main {
+        padding: 32px 25px;
+      }
+
+      .mobile-brand {
+        display: block;
+        text-align: center;
+        margin-bottom: 28px;
+      }
+
+      .mobile-brand .brand-mark {
+        font-size: 37px;
+        margin-bottom: 8px;
+      }
+
+      .mobile-brand .brand {
+        color: var(--green);
+        font-size: 22px;
+      }
+
+      .dashboard {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page" id="authPage">
+    <div class="container">
+
+      <section class="intro">
+        <div>
+          <div class="brand-mark">📖</div>
+          <div class="brand">JEJAK <span>HAFALANKU!</span></div>
+
+          <h2>Setiap Hafalan Adalah Jejak Kebaikan.</h2>
+          <p>
+            Mendampingi perjalanan anak dalam menghafal,
+            belajar, dan mencintai Al-Qur'an serta ilmu agama.
+          </p>
+
+          <div class="quote">
+            "Bukan tentang seberapa cepat kita menghafal,
+            tetapi tentang setiap langkah kecil yang terus dijaga."
+          </div>
+        </div>
+
+        <div class="intro-footer">
+          Sistem Pemantauan Hafalan Santri<br>
+          Madrasah Diniyah Al-Amin
+        </div>
+      </section>
+
+      <main class="main">
+
+        <div class="mobile-brand">
+          <div class="brand-mark">📖</div>
+          <div class="brand">JEJAK HAFALANKU!</div>
+        </div>
+
+        <h1 id="formTitle">Selamat Datang!</h1>
+        <p class="subtitle" id="formSubtitle">
+          Silakan masuk untuk melihat perjalanan hafalan anak.
+        </p>
+
+        <div class="tabs">
+          <button class="tab active" id="loginTab" onclick="showForm('login')">
+            Masuk
+          </button>
+          <button class="tab" id="registerTab" onclick="showForm('register')">
+            Daftar
+          </button>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <!-- LOGIN -->
+        <form id="loginForm">
+          <div class="field">
+            <label>EMAIL</label>
+            <input
+              type="email"
+              id="loginEmail"
+              placeholder="nama@email.com"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label>PASSWORD</label>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required
+            >
+          </div>
+
+          <a class="forgot" onclick="forgotPassword()">
+            Lupa password?
+          </a>
+
+          <button type="submit" class="primary-btn" id="loginBtn">
+            Masuk ke Akun
+          </button>
+        </form>
+
+        <!-- REGISTER -->
+        <form id="registerForm" class="hidden">
+
+          <div class="field">
+            <label>NAMA ORANG TUA</label>
+            <input
+              type="text"
+              id="parentName"
+              placeholder="Nama lengkap orang tua"
+              autocomplete="name"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label>EMAIL</label>
+            <input
+              type="email"
+              id="registerEmail"
+              placeholder="nama@email.com"
+              autocomplete="email"
+              required
+            >
+            <div class="hint">
+              Untuk sementara email diperlukan untuk verifikasi dan login.
+            </div>
+          </div>
+
+          <div class="field">
+            <label>NOMOR HP / WHATSAPP (OPSIONAL)</label>
+            <input
+              type="tel"
+              id="parentPhone"
+              placeholder="Contoh: 081234567890"
+              autocomplete="tel"
+            >
+            <div class="hint">
+              Nomor HP akan dicatat sebagai kontak orang tua.
+            </div>
+          </div>
+
+          <div class="field">
+            <label>PASSWORD</label>
+            <input
+              type="password"
+              id="registerPassword"
+              placeholder="Minimal 8 karakter"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label>KONFIRMASI PASSWORD</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              placeholder="Ulangi password"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <button type="submit" class="primary-btn" id="registerBtn">
+            Buat Akun Orang Tua
+          </button>
+        </form>
+
+        <div class="footer">
+          © 2026 JEJAK HAFALANKU!<br>
+          Madrasah Diniyah Al-Amin
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page hidden" id="dashboardPage">
+    <main class="dashboard">
+
+      <div class="dashboard-header">
+        <div class="dashboard-brand">📖 JEJAK HAFALANKU!</div>
+        <button class="logout-btn" onclick="logout()">Keluar</button>
+      </div>
+
+      <div class="welcome-card">
+        <h2 id="welcomeName">Assalamu'alaikum!</h2>
+        <p>
+          Selamat datang di perjalanan hafalan keluarga.
+          Mari terus dampingi setiap langkah kebaikan anak.
+        </p>
+      </div>
+
+      <div class="info-card">
+        <small>NAMA PENGGUNA</small>
+        <strong id="profileName">-</strong>
+      </div>
+
+      <div class="info-card">
+        <small>EMAIL</small>
+        <strong id="profileEmail">-</strong>
+      </div>
+
+      <div class="info-card">
+        <small>PERAN AKUN</small>
+        <strong id="profileRole">-</strong>
+      </div>
+
+      <div class="coming-soon">
+        🌱 <strong>Perjalanan hafalan segera dimulai!</strong><br>
+        Dashboard progres hafalan, daftar anak, hasil evaluasi,
+        dan riwayat perkembangan akan ditambahkan pada tahap berikutnya.
+      </div>
+
+      <div class="footer">
+        © 2026 JEJAK HAFALANKU! · Madrasah Diniyah Al-Amin
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // =====================================
+    // 1. KONFIGURASI SUPABASE
+    // =====================================
+
+    const SUPABASE_URL = "https://djjfgftvfcgvhpchyzoz.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_6tVY0GrcO1EOSDgUJFgkJg_lINE_SBt";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    // =====================================
+    // 2. ELEMEN DAN NOTIFIKASI
+    // =====================================
+
+    const $ = (id) => document.getElementById(id);
+
+    function showMessage(message, type = "success") {
+      const el = $("message");
+      el.textContent = message;
+      el.className = "message " + type;
+    }
+
+    function clearMessage() {
+      $("message").textContent = "";
+      $("message").className = "message";
+    }
+
+    function setLoading(buttonId, loading, text) {
+      const btn = $(buttonId);
+      btn.disabled = loading;
+      btn.textContent = loading ? "Memproses..." : text;
+    }
+
+    function showForm(type) {
+      clearMessage();
+
+      const isLogin = type === "login";
+
+      $("loginForm").classList.toggle("hidden", !isLogin);
+      $("registerForm").classList.toggle("hidden", isLogin);
+
+      $("loginTab").classList.toggle("active", isLogin);
+      $("registerTab").classList.toggle("active", !isLogin);
+
+      $("formTitle").textContent = isLogin
+        ? "Selamat Datang!"
+        : "Buat Akun Baru";
+
+      $("formSubtitle").textContent = isLogin
+        ? "Silakan masuk untuk melihat perjalanan hafalan anak."
+        : "Daftarkan akun orang tua untuk memantau hafalan anak.";
+    }
+
+    // =====================================
+    // 3. PENDAFTARAN ORANG TUA
+    // =====================================
+
+    $("registerForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      const name = $("parentName").value.trim();
+      const email = $("registerEmail").value.trim().toLowerCase();
+      const phone = $("parentPhone").value.trim();
+      const password = $("registerPassword").value;
+      const confirm = $("confirmPassword").value;
+
+      if (!email && !phone) {
+        return showMessage(
+          "Masukkan minimal email atau nomor HP.",
+          "error"
+        );
+      }
+
+      // Untuk tahap pertama, pendaftaran harus menggunakan email.
+      if (!email) {
+        return showMessage(
+          "Pendaftaran nomor HP saja belum tersedia. Silakan gunakan email dahulu.",
+          "error"
+        );
+      }
+
+      if (password.length < 8) {
+        return showMessage(
+          "Password minimal 8 karakter.",
+          "error"
+        );
+      }
+
+      if (password !== confirm) {
+        return showMessage(
+          "Konfirmasi password tidak sama.",
+          "error"
+        );
+      }
+
+      setLoading("registerBtn", true, "Buat Akun Orang Tua");
+
+      try {
+        const { data, error } = await client.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: {
+              full_name: name,
+              phone_contact: phone
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          await loadDashboard(data.session.user);
+        } else {
+          showMessage(
+            "Pendaftaran berhasil! Silakan buka email untuk mengonfirmasi akun sebelum login.",
+            "success"
+          );
+
+          $("registerForm").reset();
+        }
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        setLoading("registerBtn", false, "Buat Akun Orang Tua");
+      }
+    });
+
+    // =====================================
+    // 4. LOGIN
+    // =====================================
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      const email = $("loginEmail").value.trim().toLowerCase();
+      const password = $("loginPassword").value;
+
+      setLoading("loginBtn", true, "Masuk ke Akun");
+
+      try {
+        const { data, error } = await client.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        await loadDashboard(data.user);
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        setLoading("loginBtn", false, "Masuk ke Akun");
+      }
+    });
+
+    // =====================================
+    // 5. LUPA PASSWORD
+    // =====================================
+
+    async function forgotPassword() {
+      clearMessage();
+
+      const email = $("loginEmail").value.trim().toLowerCase();
+
+      if (!email) {
+        return showMessage(
+          "Masukkan email terlebih dahulu pada kolom login.",
+          "error"
+        );
+      }
+
+      try {
+        const { error } = await client.auth.resetPasswordForEmail(
+          email,
+          {
+            redirectTo: window.location.origin
+          }
+        );
+
+        if (error) throw error;
+
+        showMessage(
+          "Jika email terdaftar, tautan pemulihan password akan dikirim ke email tersebut.",
+          "success"
+        );
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    // =====================================
+    // 6. MEMUAT PROFIL
+    // =====================================
+
+    async function loadDashboard(user) {
+      if (!user) return;
+
+      try {
+        const { data: profile, error } = await client
+          .from("profiles")
+          .select("full_name, role")
+          .eq("id", user.id)
+          .single();
+
+        if (error) throw error;
+
+        $("welcomeName").textContent =
+          "Assalamu'alaikum, " + (profile.full_name || "Orang Tua") + "!";
+
+        $("profileName").textContent = profile.full_name || "-";
+        $("profileEmail").textContent = user.email || "-";
+        $("profileRole").textContent = profile.role || "-";
+
+        $("authPage").classList.add("hidden");
+        $("dashboardPage").classList.remove("hidden");
+
+      } catch (error) {
+        console.error("Gagal memuat profil:", error);
+
+        showMessage(
+          "Akun berhasil masuk, tetapi profil belum dapat dimuat. Periksa tabel profiles dan kebijakan RLS.",
+          "error"
+        );
+      }
+    }
+
+    // =====================================
+    // 7. LOGOUT
+    // =====================================
+
+    async function logout() {
+      const { error } = await client.auth.signOut();
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      $("dashboardPage").classList.add("hidden");
+      $("authPage").classList.remove("hidden");
+
+      $("loginForm").reset();
+      $("registerForm").reset();
+
+      showForm("login");
+      clearMessage();
+    }
+
+    // =====================================
+    // 8. PEMULIHAN SESI
+    // =====================================
+
+    async function init() {
+      const { data, error } = await client.auth.getSession();
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      if (data.session) {
+        await loadDashboard(data.session.user);
+      }
+    }
+
+    client.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        alert(
+          "Sesi pemulihan password terdeteksi. Fitur pembuatan password baru akan kita tambahkan."
+        );
+      }
+    });
+
+    init();
+  </script>
+
+</body>
+</html>
