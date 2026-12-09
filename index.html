@@ -22,6 +22,20 @@
   display: block;
   margin-bottom: 12px;
 }
+
+.intro-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.intro-brand .brand-logo {
+  width: 90px;
+  height: 90px;
+  margin: 0;
+  flex-shrink: 0;
+}
     
     :root {
       --green: #176B55;
@@ -469,14 +483,19 @@
 
       <section class="intro">
         <div>
-          <img
-  src="./LOGO_alamin.png"
-  alt="Logo Madrasah Diniyah Al-Amin"
-  class="brand-logo"
->
-          <div class="brand">JEJAK <span>HAFALANKU!</span></div>
+          <div class="intro-brand">
+            <img
+              src="./LOGO_alamin.png"
+              alt="Logo Madrasah Diniyah Al-Amin"
+              class="brand-logo"
+            >
+            <div class="brand">
+              JEJAK <span>HAFALANKU!</span>
+            </div>
+          </div>
 
           <h2>Setiap Hafalan Adalah Jejak Kebaikan.</h2>
+          
           <p>
             Mendampingi perjalanan anak dalam menghafal,
             belajar, dan mencintai Al-Qur'an serta ilmu agama.
