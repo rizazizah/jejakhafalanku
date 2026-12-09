@@ -322,11 +322,33 @@
       margin-bottom: 28px;
     }
 
-    .dashboard-brand {
-      font-size: 20px;
-      color: var(--green);
-      font-weight: 900;
-    }
+   .dashboard-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  color: var(--green);
+  font-weight: 900;
+}
+
+.dashboard-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+    .dashboard-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  font-size: 17px;
+}
+
+.dashboard-title strong {
+  font-size: 20px;
+  font-weight: 900;
+}
 
     .logout-btn {
       border: 1px solid var(--border);
@@ -614,7 +636,17 @@
     <main class="dashboard">
 
       <div class="dashboard-header">
-        <div class="dashboard-brand">📖 JEJAK HAFALANKU!</div>
+        <div class="dashboard-brand">
+  <img
+    src="./LOGO_alamin.png"
+    alt="Logo Madrasah Diniyah Al-Amin"
+    class="dashboard-logo"
+  >
+  <span class="dashboard-title">
+    <strong>JEJAK</strong>
+    <strong>HAFALANKU!</strong>
+  </span>
+</div>
         <button class="logout-btn" onclick="logout()">Keluar</button>
       </div>
 
