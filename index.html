@@ -322,9 +322,11 @@
       margin-bottom: 28px;
     }
 
-   .dashboard-brand {
-  display: flex;
+  .dashboard-brand {
+  display: flex !important;
+  flex-direction: row !important;
   align-items: center;
+  justify-content: flex-start;
   gap: 10px;
   font-size: 20px;
   color: var(--green);
@@ -342,7 +344,7 @@
   display: flex;
   flex-direction: column;
   line-height: 1.1;
-  font-size: 17px;
+  font-size: 20px;
 }
 
 .dashboard-title strong {
@@ -643,7 +645,7 @@
     class="dashboard-logo"
   >
   <span class="dashboard-title">
-    <strong>JEJAK</strong>
+    JEJAK
     <strong>HAFALANKU!</strong>
   </span>
 </div>
